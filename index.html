@@ -3,33 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Godzilla AI Web</title>
-<!-- Panggil SDK Google -->
+<title>Godzilla AI</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:sans-serif;background:#f0f7ff;color:#0f172a;height:100vh;display:flex;flex-direction:column}
-  
-  /* LAYAR LOGIN */
-  #loginScreen{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#fff,#e0f2fe)}
+  body{font-family:sans-serif;background:#f0f7ff;margin:0;display:flex;flex-direction:column;height:100vh;color:#0f172a}
+  #loginScreen{display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#fff,#e0f2fe)}
   .login-box{background:#fff;padding:40px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.1);text-align:center}
-  .login-box h1{color:#0284c7;margin-bottom:10px}
-  .login-box p{color:#64748b;margin-bottom:20px}
-
-  /* LAYAR CHAT (Tersembunyi dulu) */
   #chatScreen{display:none;flex-direction:column;height:100vh}
-  .header{background:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bae6fd}
-  .header h2{color:#0284c7}
-  .logout-btn{background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
-  
-  .chat-box{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px}
-  .msg{max-width:80%;padding:12px 18px;border-radius:18px;line-height:1.5;white-space:pre-wrap}
+  .header{background:#fff;padding:15px;display:flex;justify-content:space-between;border-bottom:1px solid #ccc}
+  .chat-box{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:80%;padding:10px 15px;border-radius:15px;line-height:1.5}
   .msg.user{align-self:flex-end;background:#0284c7;color:#fff}
-  .msg.ai{align-self:flex-start;background:#fff;border:1px solid #bae6fd}
-  
-  .input-area{padding:15px;background:#fff;display:flex;gap:10px;border-top:1px solid #bae6fd}
-  .input-area input{flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:20px;outline:none}
-  .input-area button{padding:12px 20px;background:#0284c7;color:#fff;border:none;border-radius:20px;cursor:pointer}
+  .msg.ai{align-self:flex-start;background:#fff;border:1px solid #ccc}
+  .input-area{display:flex;padding:15px;background:#fff;gap:10px}
+  input{flex:1;padding:10px;border:1px solid #ccc;border-radius:20px}
+  button{padding:10px 20px;background:#0284c7;color:#fff;border:none;border-radius:20px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -37,13 +25,14 @@
 <!-- LAYAR LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
-    <h1>Godzilla AI</h1>
-    <p>Silakan login untuk mulai koding</p>
+    <h1>🦖 Godzilla AI</h1>
+    <p>Silakan login dengan Google</p>
     
-    <!-- GANTI CLIENT ID DI BAWAH INI DENGAN MILIK KAMU DARI GOOGLE CLOUD -->
+    <!-- BAGIAN YANG DIPERBAIKI: Ada data-prompt="select_account" -->
     <div id="g_id_onload"
-         data-client_id="MASUKKAN_CLIENT_ID_GOOGLE_KAMU"
-         data-callback="handleCredentialResponse">
+         data-client_id="MASUKKAN_CLIENT_ID_GOOGLE_KAMU_DI_SINI"
+         data-callback="handleCredentialResponse"
+         data-prompt="select_account">
     </div>
     <div class="g_id_signin" data-type="standard"></div>
   </div>
@@ -52,71 +41,64 @@
 <!-- LAYAR CHAT -->
 <div id="chatScreen">
   <div class="header">
-    <h2>🦖 Godzilla AI</h2>
-    <button class="logout-btn" onclick="logout()">Logout</button>
+    <b>🦖 Godzilla AI</b>
+    <button onclick="logout()">Logout</button>
   </div>
   <div class="chat-box" id="chatBox">
     <div class="msg ai">Halo! Saya Godzilla AI. Mau bikin kode apa hari ini?</div>
   </div>
   <div class="input-area">
-    <input type="text" id="userInput" placeholder="Ketik pesan..." onkeypress="if(event.key === 'Enter') sendMessage()">
+    <input type="text" id="userInput" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendMessage()">
     <button onclick="sendMessage()">Kirim</button>
   </div>
 </div>
 
 <script>
-  // Fungsi yang dipanggil saat login Google berhasil
   function handleCredentialResponse(response) {
-    // Sembunyikan layar login, tampilkan chat
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('chatScreen').style.display = 'flex';
-    
-    // (Opsional) Kamu bisa decode token di sini untuk ambil nama/foto user
-    console.log("Login sukses! Token JWT: ", response.credential);
   }
+  function logout() { window.location.reload(); }
 
-  function logout() {
-    // Hapus sesi login (simulasi)
-    window.location.reload();
-  }
-
-  // Fungsi untuk mengirim pesan ke backend AI
   async function sendMessage() {
     const input = document.getElementById('userInput');
     const text = input.value.trim();
     if(!text) return;
-
     const chatBox = document.getElementById('chatBox');
     
-    // Tampilkan pesan user
     chatBox.innerHTML += `<div class="msg user">${text}</div>`;
     input.value = '';
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // Tampilkan loading
-    const loadingId = 'loading-' + Date.now();
-    chatBox.innerHTML += `<div class="msg ai" id="${loadingId}">Sedang berpikir...</div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
+    const loadingId = 'load-' + Date.now();
+    chatBox.innerHTML += `<div class="msg ai" id="${loadingId}">Berpikir...</div>`;
+
+    // JANGAN LUPA ISI API KEY KAMU DI SINI
+    const API_KEY = "MASUKKAN_API_KEY_OPENROUTER_KAMU_DI_SINI";
 
     try {
-      // Panggil API backend Vercel
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: text }] })
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          "model": "meta-llama/llama-3.1-8b-instruct",
+          "messages": [{ role: 'user', content: text }]
+        })
       });
-
-      const data = await res.json();
       
-      // Ganti loading dengan jawaban AI
-      document.getElementById(loadingId).textContent = data.reply || "Gagal mendapatkan jawaban.";
+      const data = await res.json();
+      if(data.error) throw new Error(data.error.message);
+      
+      document.getElementById(loadingId).textContent = data.choices[0].message.content;
 
     } catch (err) {
-      document.getElementById(loadingId).textContent = "Terjadi kesalahan koneksi.";
+      document.getElementById(loadingId).textContent = "Error: " + err.message;
     }
     chatBox.scrollTop = chatBox.scrollHeight;
   }
 </script>
-
 </body>
 </html>
